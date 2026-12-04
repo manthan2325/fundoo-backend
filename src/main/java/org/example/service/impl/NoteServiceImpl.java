@@ -12,7 +12,9 @@ import org.example.repository.UserRepository;
 import org.example.service.NoteService;
 
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -98,7 +100,7 @@ public class NoteServiceImpl implements NoteService {
     @Override
     @Transactional(readOnly = true)
     @Cacheable(
-            cacheNames = "notes",
+            cacheNames = "noteById",
             key = "'id:' + #userId + ':' + #noteId"
     )
     public NoteResponseDto getNoteById(Long noteId, Long userId) {
@@ -107,7 +109,10 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "notes", allEntries = true)
+    @Caching(
+            put = @CachePut(cacheNames = "noteById", key = "'id:' + #userId + ':' + #noteId"),
+            evict = @CacheEvict(cacheNames = "notes", allEntries = true)
+    )
     public NoteResponseDto updateNote(
             Long noteId,
             NoteRequestDto request,
@@ -123,7 +128,10 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "notes", allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "noteById", key = "'id:' + #userId + ':' + #noteId"),
+            @CacheEvict(cacheNames = "notes", allEntries = true)
+    })
     public void deleteNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -131,7 +139,10 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "notes", allEntries = true)
+    @Caching(
+            put = @CachePut(cacheNames = "noteById", key = "'id:' + #userId + ':' + #noteId"),
+            evict = @CacheEvict(cacheNames = "notes", allEntries = true)
+    )
     public NoteResponseDto archiveNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -141,7 +152,10 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "notes", allEntries = true)
+    @Caching(
+            put = @CachePut(cacheNames = "noteById", key = "'id:' + #userId + ':' + #noteId"),
+            evict = @CacheEvict(cacheNames = "notes", allEntries = true)
+    )
     public NoteResponseDto unarchiveNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -151,7 +165,10 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "notes", allEntries = true)
+    @Caching(
+            put = @CachePut(cacheNames = "noteById", key = "'id:' + #userId + ':' + #noteId"),
+            evict = @CacheEvict(cacheNames = "notes", allEntries = true)
+    )
     public NoteResponseDto pinNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -161,7 +178,10 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "notes", allEntries = true)
+    @Caching(
+            put = @CachePut(cacheNames = "noteById", key = "'id:' + #userId + ':' + #noteId"),
+            evict = @CacheEvict(cacheNames = "notes", allEntries = true)
+    )
     public NoteResponseDto unpinNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -171,7 +191,10 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "notes", allEntries = true)
+    @Caching(
+            put = @CachePut(cacheNames = "noteById", key = "'id:' + #userId + ':' + #noteId"),
+            evict = @CacheEvict(cacheNames = "notes", allEntries = true)
+    )
     public NoteResponseDto trashNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -181,7 +204,10 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
-    @CacheEvict(cacheNames = "notes", allEntries = true)
+    @Caching(
+            put = @CachePut(cacheNames = "noteById", key = "'id:' + #userId + ':' + #noteId"),
+            evict = @CacheEvict(cacheNames = "notes", allEntries = true)
+    )
     public NoteResponseDto restoreNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
