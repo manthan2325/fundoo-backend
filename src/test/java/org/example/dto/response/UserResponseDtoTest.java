@@ -16,8 +16,8 @@ class UserResponseDtoTest {
     void shouldCreateUserResponseSuccessfully() {
         UserResponseDto dto = new UserResponseDto(
                 1L,
-                "rohan@example.com",
-                "Rohan"
+                "Rohan",
+                "rohan@example.com"
         );
 
         assertEquals(1L, dto.getId());
@@ -55,8 +55,8 @@ class UserResponseDtoTest {
     void shouldOverwriteValuesSetByConstructor() {
         UserResponseDto dto = new UserResponseDto(
                 1L,
-                "old@example.com",
-                "Old Name"
+                "Old Name",
+                "old@example.com"
         );
 
         dto.setEmail("new@example.com");
@@ -82,7 +82,7 @@ class UserResponseDtoTest {
     // Verifies that fields accept null values.
     @Test
     void shouldAllowNullValues() {
-        UserResponseDto dto = new UserResponseDto(1L, "rohan@example.com", "Rohan");
+        UserResponseDto dto = new UserResponseDto(1L, "Rohan", "rohan@example.com");
 
         dto.setEmail(null);
         dto.setFirstName(null);

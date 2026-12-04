@@ -1,3 +1,4 @@
+
 package org.example.service.impl;
 
 import org.example.dto.request.NoteRequestDto;
@@ -9,6 +10,9 @@ import org.example.exception.UserNotFoundException;
 import org.example.repository.NoteRepository;
 import org.example.repository.UserRepository;
 import org.example.service.NoteService;
+
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,13 +25,16 @@ public class NoteServiceImpl implements NoteService {
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
 
-    public NoteServiceImpl(NoteRepository noteRepository,
-                           UserRepository userRepository) {
+    public NoteServiceImpl(
+            NoteRepository noteRepository,
+            UserRepository userRepository
+    ) {
         this.noteRepository = noteRepository;
         this.userRepository = userRepository;
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public NoteResponseDto createNote(NoteRequestDto request, Long userId) {
 
         UserEntity user = userRepository.findById(userId)
@@ -44,6 +51,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "notes", key = "'all:' + #userId")
     public List<NoteResponseDto> getAllNotes(Long userId) {
 
         return noteRepository.findByUserId(userId)
@@ -54,6 +62,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "notes", key = "'active:' + #userId")
     public List<NoteResponseDto> getActiveNotes(Long userId) {
 
         return noteRepository
@@ -65,6 +74,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "notes", key = "'archived:' + #userId")
     public List<NoteResponseDto> getArchivedNotes(Long userId) {
 
         return noteRepository
@@ -76,6 +86,7 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "notes", key = "'trashed:' + #userId")
     public List<NoteResponseDto> getTrashedNotes(Long userId) {
 
         return noteRepository.findByUserIdAndTrashedTrue(userId)
@@ -86,14 +97,22 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(
+            cacheNames = "notes",
+            key = "'id:' + #userId + ':' + #noteId"
+    )
     public NoteResponseDto getNoteById(Long noteId, Long userId) {
 
         return mapToResponse(getOwnedNote(noteId, userId));
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public NoteResponseDto updateNote(
-            Long noteId, NoteRequestDto request, Long userId) {
+            Long noteId,
+            NoteRequestDto request,
+            Long userId
+    ) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
 
@@ -104,6 +123,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public void deleteNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -111,6 +131,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public NoteResponseDto archiveNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -120,6 +141,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public NoteResponseDto unarchiveNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -129,6 +151,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public NoteResponseDto pinNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -138,6 +161,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public NoteResponseDto unpinNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -147,6 +171,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public NoteResponseDto trashNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -156,6 +181,7 @@ public class NoteServiceImpl implements NoteService {
     }
 
     @Override
+    @CacheEvict(cacheNames = "notes", allEntries = true)
     public NoteResponseDto restoreNote(Long noteId, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
@@ -166,7 +192,14 @@ public class NoteServiceImpl implements NoteService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<NoteResponseDto> searchNotes(Long userId, String keyword) {
+    @Cacheable(
+            cacheNames = "notes",
+            key = "'search:' + #userId + ':' + #keyword"
+    )
+    public List<NoteResponseDto> searchNotes(
+            Long userId,
+            String keyword
+    ) {
 
         return noteRepository
                 .findByUserIdAndTitleContainingIgnoreCase(userId, keyword)
