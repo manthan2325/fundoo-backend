@@ -17,7 +17,8 @@ import org.example.entity.UserEntity;
 import org.example.exception.InValidCredentialsException;
 import org.example.exception.UserAlreadyExistsException;
 import org.example.exception.UserNotFoundException;
-
+import org.example.messaging.EventPublisher;
+import org.example.messaging.event.EmailEvent;
 import org.example.repository.UserRepository;
 
 import org.example.service.EmailService;
@@ -44,6 +45,7 @@ public class UserServiceImpl implements UserService {
     private final RedisService redisService;
     private final ObjectMapper objectMapper;
     private final EmailService emailService;
+    private final EventPublisher eventPublisher;
 
     public UserServiceImpl(
             UserRepository userRepository,
@@ -52,7 +54,8 @@ public class UserServiceImpl implements UserService {
             OtpService otpService,
             RedisService redisService,
             ObjectMapper objectMapper,
-            EmailService emailService
+            EmailService emailService,
+            EventPublisher eventPublisher
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -61,6 +64,7 @@ public class UserServiceImpl implements UserService {
         this.redisService = redisService;
         this.objectMapper = objectMapper;
         this.emailService = emailService;
+        this.eventPublisher = eventPublisher;
     }
 
     // ===================== REGISTER =====================

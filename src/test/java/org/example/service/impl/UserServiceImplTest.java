@@ -13,6 +13,8 @@ import org.example.entity.UserEntity;
 import org.example.exception.InValidCredentialsException;
 import org.example.exception.UserAlreadyExistsException;
 import org.example.exception.UserNotFoundException;
+import org.example.messaging.EventPublisher;
+import org.example.messaging.event.EmailEvent;
 import org.example.repository.UserRepository;
 import org.example.service.EmailService;
 import org.example.service.OtpService;
@@ -56,6 +58,9 @@ class UserServiceImplTest {
 
     @Mock
     private EmailService emailService;
+
+    @Mock
+    private EventPublisher eventPublisher;
 
     @InjectMocks
     private UserServiceImpl userService;

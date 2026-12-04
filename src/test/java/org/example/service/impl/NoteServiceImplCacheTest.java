@@ -4,6 +4,7 @@ import org.example.dto.request.NoteRequestDto;
 import org.example.dto.response.NoteResponseDto;
 import org.example.entity.NoteEntity;
 import org.example.entity.UserEntity;
+import org.example.messaging.EventPublisher;
 import org.example.repository.NoteRepository;
 import org.example.repository.UserRepository;
 import org.example.service.NoteService;
@@ -55,6 +56,9 @@ class NoteServiceImplCacheTest {
 
     @MockitoBean
     private UserRepository userRepository;
+
+    @MockitoBean
+    private EventPublisher eventPublisher;
 
     private UserEntity user;
     private NoteEntity note;
