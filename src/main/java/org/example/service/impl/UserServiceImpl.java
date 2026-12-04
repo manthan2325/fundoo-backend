@@ -8,6 +8,8 @@ import org.example.entity.UserEntity;
 import org.example.exception.InValidCredentialsException;
 import org.example.exception.UserAlreadyExistsException;
 import org.example.exception.UserNotFoundException;
+import org.example.messaging.EventPublisher;
+import org.example.messaging.event.EmailEvent;
 import org.example.repository.UserRepository;
 import org.example.service.UserService;
 import org.example.util.JwtToken;
@@ -22,11 +24,16 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtToken jwtToken;
+    private final EventPublisher eventPublisher;
 
-    public UserServiceImpl(UserRepository userRepository,PasswordEncoder passwordEncoder,JwtToken jwtToken){
+    public UserServiceImpl(UserRepository userRepository,
+                           PasswordEncoder passwordEncoder,
+                           JwtToken jwtToken,
+                           EventPublisher eventPublisher){
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtToken = jwtToken;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -41,6 +48,12 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(registerrequestdto.getPassword()));
 
         UserEntity savedUser = userRepository.save(user);
+
+        eventPublisher.publishRegistrationEmail(new EmailEvent(
+                savedUser.getEmail(),
+                savedUser.getFirstName(),
+                "USER_REGISTERED"
+        ));
 
         return new UserResponseDto(
                 savedUser.getId(),

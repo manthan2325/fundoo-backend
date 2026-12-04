@@ -6,6 +6,8 @@ import org.example.entity.NoteEntity;
 import org.example.entity.UserEntity;
 import org.example.exception.NoteNotFoundException;
 import org.example.exception.UserNotFoundException;
+import org.example.messaging.EventPublisher;
+import org.example.messaging.event.NoteAuditEvent;
 import org.example.repository.NoteRepository;
 import org.example.repository.UserRepository;
 import org.example.service.NoteService;
@@ -20,11 +22,14 @@ public class NoteServiceImpl implements NoteService {
 
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
+    private final EventPublisher eventPublisher;
 
     public NoteServiceImpl(NoteRepository noteRepository,
-                           UserRepository userRepository) {
+                           UserRepository userRepository,
+                           EventPublisher eventPublisher) {
         this.noteRepository = noteRepository;
         this.userRepository = userRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @Override
@@ -39,7 +44,9 @@ public class NoteServiceImpl implements NoteService {
         note.setDescription(request.description());
         note.setUser(user);
 
-        return mapToResponse(noteRepository.save(note));
+        NoteEntity saved = noteRepository.save(note);
+        eventPublisher.publishAuditEvent(new NoteAuditEvent(saved.getId(), userId, "NOTE_CREATED"));
+        return mapToResponse(saved);
     }
 
     @Override
@@ -108,6 +115,7 @@ public class NoteServiceImpl implements NoteService {
 
         NoteEntity note = getOwnedNote(noteId, userId);
         noteRepository.delete(note);
+        eventPublisher.publishAuditEvent(new NoteAuditEvent(noteId, userId, "NOTE_DELETED"));
     }
 
     @Override
@@ -116,7 +124,9 @@ public class NoteServiceImpl implements NoteService {
         NoteEntity note = getOwnedNote(noteId, userId);
         note.setArchived(true);
 
-        return mapToResponse(noteRepository.save(note));
+        NoteEntity saved = noteRepository.save(note);
+        eventPublisher.publishAuditEvent(new NoteAuditEvent(saved.getId(), userId, "NOTE_ARCHIVED"));
+        return mapToResponse(saved);
     }
 
     @Override

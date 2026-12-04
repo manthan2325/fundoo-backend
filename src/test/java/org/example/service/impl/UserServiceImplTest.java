@@ -8,6 +8,8 @@ import org.example.entity.UserEntity;
 import org.example.exception.InValidCredentialsException;
 import org.example.exception.UserAlreadyExistsException;
 import org.example.exception.UserNotFoundException;
+import org.example.messaging.EventPublisher;
+import org.example.messaging.event.EmailEvent;
 import org.example.repository.UserRepository;
 import org.example.util.JwtToken;
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,9 @@ class UserServiceImplTest {
 
     @Mock
     private JwtToken jwtToken;
+
+    @Mock
+    private EventPublisher eventPublisher;
 
     @InjectMocks
     private UserServiceImpl userService;
