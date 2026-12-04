@@ -1,4 +1,3 @@
-
 package org.example.service.impl;
 
 import org.example.dto.request.NoteRequestDto;
@@ -10,7 +9,6 @@ import org.example.exception.UserNotFoundException;
 import org.example.repository.NoteRepository;
 import org.example.repository.UserRepository;
 import org.example.service.NoteService;
-
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
@@ -27,10 +25,8 @@ public class NoteServiceImpl implements NoteService {
     private final NoteRepository noteRepository;
     private final UserRepository userRepository;
 
-    public NoteServiceImpl(
-            NoteRepository noteRepository,
-            UserRepository userRepository
-    ) {
+    public NoteServiceImpl(NoteRepository noteRepository,
+                           UserRepository userRepository) {
         this.noteRepository = noteRepository;
         this.userRepository = userRepository;
     }
@@ -114,10 +110,7 @@ public class NoteServiceImpl implements NoteService {
             evict = @CacheEvict(cacheNames = "notes", allEntries = true)
     )
     public NoteResponseDto updateNote(
-            Long noteId,
-            NoteRequestDto request,
-            Long userId
-    ) {
+            Long noteId, NoteRequestDto request, Long userId) {
 
         NoteEntity note = getOwnedNote(noteId, userId);
 
@@ -222,10 +215,7 @@ public class NoteServiceImpl implements NoteService {
             cacheNames = "notes",
             key = "'search:' + #userId + ':' + #keyword"
     )
-    public List<NoteResponseDto> searchNotes(
-            Long userId,
-            String keyword
-    ) {
+    public List<NoteResponseDto> searchNotes(Long userId, String keyword) {
 
         return noteRepository
                 .findByUserIdAndTitleContainingIgnoreCase(userId, keyword)

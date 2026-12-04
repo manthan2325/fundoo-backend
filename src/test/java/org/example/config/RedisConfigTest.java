@@ -42,13 +42,11 @@ class RedisConfigTest {
         assertFalse(noteByIdConfig.getAllowCacheNullValues());
         assertFalse(notesConfig.getAllowCacheNullValues());
 
-        // Verify key serializer handles String keys
         RedisSerializationContext.SerializationPair<String> keyPair =
                 noteByIdConfig.getKeySerializationPair();
         byte[] serializedKey = keyPair.write("id:1:10").array();
         assertEquals("id:1:10", keyPair.read(java.nio.ByteBuffer.wrap(serializedKey)));
 
-        // Verify noteById value serializer round-trips NoteResponseDto as JSON
         RedisSerializationContext.SerializationPair<Object> notePair =
                 noteByIdConfig.getValueSerializationPair();
 
@@ -58,7 +56,6 @@ class RedisConfigTest {
         assertTrue(json.contains("\"title\":\"Title\""));
         assertEquals(dto, notePair.read(java.nio.ByteBuffer.wrap(dtoBytes)));
 
-        // Verify notes value serializer round-trips List<NoteResponseDto> as JSON
         RedisSerializationContext.SerializationPair<Object> listPair =
                 notesConfig.getValueSerializationPair();
 

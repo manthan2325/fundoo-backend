@@ -98,16 +98,13 @@ class NoteServiceImplCacheTest {
         when(userRepository.findById(1L)).thenReturn(Optional.of(user));
         when(noteRepository.save(any(NoteEntity.class))).thenReturn(note);
 
-        // First call populates cache; second call hits cache
         noteService.getActiveNotes(1L);
         noteService.getActiveNotes(1L);
         verify(noteRepository, times(1))
                 .findByUserIdAndArchivedFalseAndTrashedFalse(1L);
 
-        // Creating a note evicts "notes" cache
         noteService.createNote(new NoteRequestDto("New", "Body"), 1L);
 
-        // Next call must hit repository again
         noteService.getActiveNotes(1L);
         verify(noteRepository, times(2))
                 .findByUserIdAndArchivedFalseAndTrashedFalse(1L);
@@ -120,22 +117,17 @@ class NoteServiceImplCacheTest {
                 .thenReturn(List.of(note));
         when(noteRepository.save(any(NoteEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        // Populate both caches
         noteService.getNoteById(10L, 1L);
         noteService.getActiveNotes(1L);
 
-        // Update note: should refresh noteById via @CachePut and evict notes
         NoteResponseDto updated = noteService.updateNote(
                 10L, new NoteRequestDto("Updated Title", "Updated Desc"), 1L);
         assertEquals("Updated Title", updated.title());
 
-        // Subsequent getNoteById should return updated DTO from cache without extra DB call
         NoteResponseDto cached = noteService.getNoteById(10L, 1L);
         assertEquals("Updated Title", cached.title());
-        // 1 from initial getNoteById + 1 from updateNote (not 3)
         verify(noteRepository, times(2)).findById(10L);
 
-        // notes list cache was evicted, so getActiveNotes hits repository again
         noteService.getActiveNotes(1L);
         verify(noteRepository, times(2))
                 .findByUserIdAndArchivedFalseAndTrashedFalse(1L);
@@ -155,7 +147,6 @@ class NoteServiceImplCacheTest {
         noteService.trashNote(10L, 1L);
         assertTrue(noteService.getNoteById(10L, 1L).trashed());
 
-        // getNoteById never had to hit findById because @CachePut kept noteById warm
         verify(noteRepository, times(3)).findById(10L);
     }
 
@@ -174,7 +165,6 @@ class NoteServiceImplCacheTest {
         noteService.getNoteById(10L, 1L);
         noteService.getActiveNotes(1L);
 
-        // 1 initial + 1 delete + 1 after eviction = 3
         verify(noteRepository, times(3)).findById(10L);
         verify(noteRepository, times(2))
                 .findByUserIdAndArchivedFalseAndTrashedFalse(1L);
